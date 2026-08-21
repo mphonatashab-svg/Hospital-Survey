@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMS & Service Quality Survey — Botswana Public Hospitals</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --primary-light: #2980b9;
+    --accent: #27ae60;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --text-light: #7f8c8d;
+    --border: #dce1e8;
+    --error: #e74c3c;
+    --likert-hover: #eaf2f8;
+    --likert-selected: #d4e6f1;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 30px 40px;
+    border-radius: 12px 12px 0 0;
+    margin-top: 20px;
+  }
+  .header h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .header .subtitle {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+  /* Progress */
+  .progress-wrap {
+    background: var(--card);
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-bar {
+    background: var(--border);
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, var(--primary-light), var(--accent));
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 6px;
+    text-align: right;
+  }
+  /* Card */
+  .card {
+    background: var(--card);
+    padding: 40px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    min-height: 400px;
+  }
+  /* Sections */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section-title {
+    font-size: 1.2rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .section-desc {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-title {
+    font-size: 1rem;
+    color: var(--primary-light);
+    margin: 24px 0 12px;
+    font-weight: 600;
+  }
+  /* Consent */
+  .consent-box {
+    background: #f8f9fa;
+    border-left: 4px solid var(--primary-light);
+    padding: 20px 24px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+  }
+  .consent-box p { margin-bottom: 10px; }
+  .consent-box strong { color: var(--primary); }
+  .scale-legend {
+    display: flex;
+    justify-content: space-between;
+    background: #f0f4f8;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  /* Questions */
+  .question {
+    margin-bottom: 16px;
+  }
+  .question-label {
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .question-label .qid {
+    color: var(--primary-light);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  /* Radio / checkbox groups */
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .option {
+    position: relative;
+  }
+  .option input {
+    position: absolute;
+    opacity: 0;
+  }
+  .option label {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+    background: white;
+  }
+  .option label:hover {
+    border-color: var(--primary-light);
+    background: var(--likert-hover);
+  }
+  .option input:checked + label {
+    border-color: var(--primary);
+    background: var(--likert-selected);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  /* Likert table */
+  .likert-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+  .likert-table th {
+    background: var(--primary);
+    color: white;
+    padding: 10px 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .likert-table th:first-child {
+    text-align: left;
+    padding-left: 14px;
+    border-radius: 8px 0 0 0;
+    width: 50%;
+  }
+  .likert-table th:last-child { border-radius: 0 8px 0 0; }
+  .likert-table td {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .likert-table td:first-child {
+    text-align: left;
+    padding-left: 14px;
+    font-weight: 500;
+  }
+  .likert-table tr:hover td { background: #f8fafc; }
+  .likert-table tr:last-child td { border-bottom: none; }
+  .likert-radio {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--primary);
+  }
+  /* Text input */
+  .text-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+  }
+  /* Buttons */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: #c8cfd8; }
+  .btn-success {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-success:hover { background: #219a52; }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* Error */
+  .error-msg {
+    color: var(--error);
+    font-size: 0.82rem;
+    margin-top: 6px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+  .question.error .question-label { color: var(--error); }
+  /* Thank you */
+  .thank-you {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .thank-you .icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+  }
+  .thank-you h2 {
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .thank-you p {
+    color: var(--text-light);
+    margin-bottom: 24px;
+  }
+  .download-area {
+    background: #f0f4f8;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+  .download-area p { font-size: 0.85rem; margin-bottom: 12px; }
+  /* Responsive */
+  @media (max-width: 640px) {
+    .header { padding: 20px; }
+    .header h1 { font-size: 1.1rem; }
+    .card { padding: 20px; }
+    .progress-wrap { padding: 12px 20px; }
+    .likert-table th, .likert-table td { padding: 8px 3px; font-size: 0.75rem; }
+    .likert-table th:first-child, .likert-table td:first-child { width: 40%; padding-left: 8px; }
+    .likert-radio { width: 16px; height: 16px; }
+    .btn { padding: 10px 18px; font-size: 0.85rem; }
+    .scale-legend { font-size: 0.7rem; padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Impact of Performance Management Systems on Service Quality through Staff Motivation</h1>
+    <div class="subtitle">Evidence from Public Hospitals in Gaborone, Botswana</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">Step 1 of 7</div>
+  </div>
+  <div class="card">
+
+    <!-- Section 0: Consent -->
+    <div class="section active" id="sec-0">
+      <div class="section-title">Introduction &amp; Informed Consent</div>
+      <div class="section-desc">Please read the following information before proceeding.</div>
+      <div class="consent-box">
+        <p>You are invited to participate in a research study examining how performance management systems influence service quality through staff motivation in public hospitals in Gaborone, Botswana. This study is being conducted as part of a Master's thesis in Public Management at the University of Electronic Science and Technology of China (UESTC).</p>
+        <p><strong>Voluntary participation:</strong> Your participation is entirely voluntary. You may withdraw at any time without penalty.</p>
+        <p><strong>Anonymity &amp; confidentiality:</strong> All responses are anonymous and confidential; data will be reported only in aggregated form and used solely for academic research.</p>
+        <p><strong>Estimated completion time:</strong> 10 minutes or less.</p>
+        <p>Completing this questionnaire indicates your informed consent to participate. Thank you for your valuable contribution.</p>
+      </div>
+      <div class="question" id="q-consent">
+        <div class="question-label">Do you consent to participate in this study?</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="consent" id="consent-yes" value="Yes"><label for="consent-yes">Yes, I consent to participate</label></div>
+          <div class="option"><input type="radio" name="consent" id="consent-no" value="No"><label for="consent-no">No, I do not wish to participate</label></div>
+        </div>
+        <div class="error-msg" id="err-consent">Please select an option to continue.</div>
+      </div>
+      <div class="nav-buttons">
+        <span></span>
+        <button class="btn btn-primary" onclick="nextSection()">Start Survey →</button>
+      </div>
+    </div>
+
+    <!-- Section 1: Demographics -->
+    <div class="section" id="sec-1">
+      <div class="section-title">Section A: Demographic Information</div>
+      <div class="section-desc">Please tick the box that applies to you or fill in the blank where indicated.</div>
+
+      <div class="question" id="q-A1">
+        <div class="question-label"><span class="qid">A1.</span>Hospital</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A1" id="A1a" value="Princess Marina Hospital (PMH)"><label for="A1a">Princess Marina Hospital (PMH)</label></div>
+          <div class="option"><input type="radio" name="A1" id="A1b" value="Sir Ketumile Teaching Hospital (SKTH)"><label for="A1b">Sir Ketumile Teaching Hospital (SKTH)</label></div>
+          <div class="option"><input type="radio" name="A1" id="A1c" value="Other"><label for="A1c">Other</label></div>
+        </div>
+        <input type="text" class="text-input" id="A1_other" placeholder="Please indicate your workplace" style="margin-top:8px;display:none;">
+      </div>
+
+      <div class="question" id="q-A2">
+        <div class="question-label"><span class="qid">A2.</span>Employment category</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A2" id="A2a" value="Clinical staff"><label for="A2a">Clinical staff</label></div>
+          <div class="option"><input type="radio" name="A2" id="A2b" value="Non-clinical staff"><label for="A2b">Non-clinical staff</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A3">
+        <div class="question-label"><span class="qid">A3.</span>Professional cadre</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A3" id="A3a" value="Nursing"><label for="A3a">Nursing</label></div>
+          <div class="option"><input type="radio" name="A3" id="A3b" value="Medical (Doctors)"><label for="A3b">Medical (Doctors)</label></div>
+          <div class="option"><input type="radio" name="A3" id="A3c" value="Allied Health"><label for="A3c">Allied Health</label></div>
+          <div class="option"><input type="radio" name="A3" id="A3d" value="Administration"><label for="A3d">Administration</label></div>
+          <div class="option"><input type="radio" name="A3" id="A3e" value="Support Services"><label for="A3e">Support Services</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A4">
+        <div class="question-label"><span class="qid">A4.</span>Gender</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A4" id="A4a" value="Male"><label for="A4a">Male</label></div>
+          <div class="option"><input type="radio" name="A4" id="A4b" value="Female"><label for="A4b">Female</label></div>
+          <div class="option"><input type="radio" name="A4" id="A4c" value="Prefer not to say"><label for="A4c">Prefer not to say</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A5">
+        <div class="question-label"><span class="qid">A5.</span>Age group</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A5" id="A5a" value="Below 25"><label for="A5a">Below 25</label></div>
+          <div class="option"><input type="radio" name="A5" id="A5b" value="25–34"><label for="A5b">25–34</label></div>
+          <div class="option"><input type="radio" name="A5" id="A5c" value="35–44"><label for="A5c">35–44</label></div>
+          <div class="option"><input type="radio" name="A5" id="A5d" value="45–54"><label for="A5d">45–54</label></div>
+          <div class="option"><input type="radio" name="A5" id="A5e" value="55 and above"><label for="A5e">55 and above</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A6">
+        <div class="question-label"><span class="qid">A6.</span>Highest educational qualification</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A6" id="A6a" value="Certificate / Diploma"><label for="A6a">Certificate / Diploma</label></div>
+          <div class="option"><input type="radio" name="A6" id="A6b" value="Bachelor's degree"><label for="A6b">Bachelor's degree</label></div>
+          <div class="option"><input type="radio" name="A6" id="A6c" value="Master's degree"><label for="A6c">Master's degree</label></div>
+          <div class="option"><input type="radio" name="A6" id="A6d" value="Doctorate (PhD)"><label for="A6d">Doctorate (PhD)</label></div>
+          <div class="option"><input type="radio" name="A6" id="A6e" value="Other"><label for="A6e">Other</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A7">
+        <div class="question-label"><span class="qid">A7.</span>Employment status</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A7" id="A7a" value="Permanent"><label for="A7a">Permanent</label></div>
+          <div class="option"><input type="radio" name="A7" id="A7b" value="Contract"><label for="A7b">Contract</label></div>
+          <div class="option"><input type="radio" name="A7" id="A7c" value="Other"><label for="A7c">Other</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A8">
+        <div class="question-label"><span class="qid">A8.</span>Years of experience in current hospital</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A8" id="A8a" value="Less than 1 year"><label for="A8a">Less than 1 year</label></div>
+          <div class="option"><input type="radio" name="A8" id="A8b" value="1–3 years"><label for="A8b">1–3 years</label></div>
+          <div class="option"><input type="radio" name="A8" id="A8c" value="4–7 years"><label for="A8c">4–7 years</label></div>
+          <div class="option"><input type="radio" name="A8" id="A8d" value="8–12 years"><label for="A8d">8–12 years</label></div>
+          <div class="option"><input type="radio" name="A8" id="A8e" value="More than 12 years"><label for="A8e">More than 12 years</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A9">
+        <div class="question-label"><span class="qid">A9.</span>Department / unit type</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A9" id="A9a" value="Inpatient ward (high intensity)"><label for="A9a">Inpatient ward (high intensity)</label></div>
+          <div class="option"><input type="radio" name="A9" id="A9b" value="Outpatient clinic"><label for="A9b">Outpatient clinic</label></div>
+          <div class="option"><input type="radio" name="A9" id="A9c" value="Emergency department"><label for="A9c">Emergency department</label></div>
+          <div class="option"><input type="radio" name="A9" id="A9d" value="Theatre / ICU"><label for="A9d">Theatre / ICU</label></div>
+          <div class="option"><input type="radio" name="A9" id="A9e" value="Diagnostic / laboratory"><label for="A9e">Diagnostic / laboratory</label></div>
+          <div class="option"><input type="radio" name="A9" id="A9f" value="Administration / office"><label for="A9f">Administration / office</label></div>
+          <div class="option"><input type="radio" name="A9" id="A9g" value="Other"><label for="A9g">Other</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A10">
+        <div class="question-label"><span class="qid">A10.</span>How would you describe your current workload?</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A10" id="A10a" value="Very low"><label for="A10a">Very low</label></div>
+          <div class="option"><input type="radio" name="A10" id="A10b" value="Low"><label for="A10b">Low</label></div>
+          <div class="option"><input type="radio" name="A10" id="A10c" value="Moderate"><label for="A10c">Moderate</label></div>
+          <div class="option"><input type="radio" name="A10" id="A10d" value="High"><label for="A10d">High</label></div>
+          <div class="option"><input type="radio" name="A10" id="A10e" value="Very high"><label for="A10e">Very high</label></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-A11">
+        <div class="question-label"><span class="qid">A11.</span>When did you last receive a promotion?</div>
+        <div class="options">
+          <div class="option"><input type="radio" name="A11" id="A11a" value="Never"><label for="A11a">Never</label></div>
+          <div class="option"><input type="radio" name="A11" id="A11b" value="Within the past 1 year"><label for="A11b">Within the past 1 year</label></div>
+          <div class="option"><input type="radio" name="A11" id="A11c" value="1–3 years ago"><label for="A11c">1–3 years ago</label></div>
+          <div class="option"><input type="radio" name="A11" id="A11d" value="3–5 years ago"><label for="A11d">3–5 years ago</label></div>
+          <div class="option"><input type="radio" name="A11" id="A11e" value="More than 5 years ago"><label for="A11e">More than 5 years ago</label></div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevSection()">← Back</button>
+        <button class="btn btn-primary" onclick="nextSection()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Section 2: PMS -->
+    <div class="section" id="sec-2">
+      <div class="section-title">Section B: Performance Management Systems (PMS)</div>
+      <div class="section-desc">The following statements concern the performance management system in your hospital. Please indicate your level of agreement with each statement.</div>
+      <div class="scale-legend">
+        <span>1 = Strongly Disagree</span><span>2 = Disagree</span><span>3 = Neutral</span><span>4 = Agree</span><span>5 = Strongly Agree</span>
+      </div>
+
+      <div class="sub-title">B1. Goal Setting</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">GS1.</span> Clear and specific performance goals are set for my role in this hospital.</td>
+            <td><input type="radio" class="likert-radio" name="GS1" value="1"></td><td><input type="radio" class="likert-radio" name="GS1" value="2"></td><td><input type="radio" class="likert-radio" name="GS1" value="3"></td><td><input type="radio" class="likert-radio" name="GS1" value="4"></td><td><input type="radio" class="likert-radio" name="GS1" value="5"></td></tr>
+          <tr><td><span class="qid">GS2.</span> My performance goals are aligned with the hospital's service quality objectives.</td>
+            <td><input type="radio" class="likert-radio" name="GS2" value="1"></td><td><input type="radio" class="likert-radio" name="GS2" value="2"></td><td><input type="radio" class="likert-radio" name="GS2" value="3"></td><td><input type="radio" class="likert-radio" name="GS2" value="4"></td><td><input type="radio" class="likert-radio" name="GS2" value="5"></td></tr>
+          <tr><td><span class="qid">GS3.</span> I am involved in setting my own performance targets.</td>
+            <td><input type="radio" class="likert-radio" name="GS3" value="1"></td><td><input type="radio" class="likert-radio" name="GS3" value="2"></td><td><input type="radio" class="likert-radio" name="GS3" value="3"></td><td><input type="radio" class="likert-radio" name="GS3" value="4"></td><td><input type="radio" class="likert-radio" name="GS3" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">B2. Performance Feedback</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">PF1.</span> I receive regular and constructive feedback on my job performance.</td>
+            <td><input type="radio" class="likert-radio" name="PF1" value="1"></td><td><input type="radio" class="likert-radio" name="PF1" value="2"></td><td><input type="radio" class="likert-radio" name="PF1" value="3"></td><td><input type="radio" class="likert-radio" name="PF1" value="4"></td><td><input type="radio" class="likert-radio" name="PF1" value="5"></td></tr>
+          <tr><td><span class="qid">PF2.</span> Performance feedback I receive helps me improve my work.</td>
+            <td><input type="radio" class="likert-radio" name="PF2" value="1"></td><td><input type="radio" class="likert-radio" name="PF2" value="2"></td><td><input type="radio" class="likert-radio" name="PF2" value="3"></td><td><input type="radio" class="likert-radio" name="PF2" value="4"></td><td><input type="radio" class="likert-radio" name="PF2" value="5"></td></tr>
+          <tr><td><span class="qid">PF3.</span> My supervisor discusses my performance results with me promptly.</td>
+            <td><input type="radio" class="likert-radio" name="PF3" value="1"></td><td><input type="radio" class="likert-radio" name="PF3" value="2"></td><td><input type="radio" class="likert-radio" name="PF3" value="3"></td><td><input type="radio" class="likert-radio" name="PF3" value="4"></td><td><input type="radio" class="likert-radio" name="PF3" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">B3. Reward Mechanism</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">RM1.</span> High performance in this hospital is recognized and rewarded.</td>
+            <td><input type="radio" class="likert-radio" name="RM1" value="1"></td><td><input type="radio" class="likert-radio" name="RM1" value="2"></td><td><input type="radio" class="likert-radio" name="RM1" value="3"></td><td><input type="radio" class="likert-radio" name="RM1" value="4"></td><td><input type="radio" class="likert-radio" name="RM1" value="5"></td></tr>
+          <tr><td><span class="qid">RM2.</span> Performance appraisal results are linked to tangible rewards (e.g., promotion, bonuses, training).</td>
+            <td><input type="radio" class="likert-radio" name="RM2" value="1"></td><td><input type="radio" class="likert-radio" name="RM2" value="2"></td><td><input type="radio" class="likert-radio" name="RM2" value="3"></td><td><input type="radio" class="likert-radio" name="RM2" value="4"></td><td><input type="radio" class="likert-radio" name="RM2" value="5"></td></tr>
+          <tr><td><span class="qid">RM3.</span> The reward system in this hospital is fair and transparent.</td>
+            <td><input type="radio" class="likert-radio" name="RM3" value="1"></td><td><input type="radio" class="likert-radio" name="RM3" value="2"></td><td><input type="radio" class="likert-radio" name="RM3" value="3"></td><td><input type="radio" class="likert-radio" name="RM3" value="4"></td><td><input type="radio" class="likert-radio" name="RM3" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">B4. Employee Development</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">ED1.</span> The hospital provides training and development opportunities tied to performance.</td>
+            <td><input type="radio" class="likert-radio" name="ED1" value="1"></td><td><input type="radio" class="likert-radio" name="ED1" value="2"></td><td><input type="radio" class="likert-radio" name="ED1" value="3"></td><td><input type="radio" class="likert-radio" name="ED1" value="4"></td><td><input type="radio" class="likert-radio" name="ED1" value="5"></td></tr>
+          <tr><td><span class="qid">ED2.</span> My career development is supported through the performance management system.</td>
+            <td><input type="radio" class="likert-radio" name="ED2" value="1"></td><td><input type="radio" class="likert-radio" name="ED2" value="2"></td><td><input type="radio" class="likert-radio" name="ED2" value="3"></td><td><input type="radio" class="likert-radio" name="ED2" value="4"></td><td><input type="radio" class="likert-radio" name="ED2" value="5"></td></tr>
+          <tr><td><span class="qid">ED3.</span> Performance discussions help me identify areas for professional growth.</td>
+            <td><input type="radio" class="likert-radio" name="ED3" value="1"></td><td><input type="radio" class="likert-radio" name="ED3" value="2"></td><td><input type="radio" class="likert-radio" name="ED3" value="3"></td><td><input type="radio" class="likert-radio" name="ED3" value="4"></td><td><input type="radio" class="likert-radio" name="ED3" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">B5. Perceived Value, Recognition &amp; Usefulness of PMS</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">PV1.</span> The performance management system in this hospital helps employees get recognised for good work.</td>
+            <td><input type="radio" class="likert-radio" name="PV1" value="1"></td><td><input type="radio" class="likert-radio" name="PV1" value="2"></td><td><input type="radio" class="likert-radio" name="PV1" value="3"></td><td><input type="radio" class="likert-radio" name="PV1" value="4"></td><td><input type="radio" class="likert-radio" name="PV1" value="5"></td></tr>
+          <tr><td><span class="qid">PV2.</span> Strong performance in the PMS increases my chances of receiving a promotion.</td>
+            <td><input type="radio" class="likert-radio" name="PV2" value="1"></td><td><input type="radio" class="likert-radio" name="PV2" value="2"></td><td><input type="radio" class="likert-radio" name="PV2" value="3"></td><td><input type="radio" class="likert-radio" name="PV2" value="4"></td><td><input type="radio" class="likert-radio" name="PV2" value="5"></td></tr>
+          <tr><td><span class="qid">PV3.</span> The current PMS is genuinely useful for improving my work performance.</td>
+            <td><input type="radio" class="likert-radio" name="PV3" value="1"></td><td><input type="radio" class="likert-radio" name="PV3" value="2"></td><td><input type="radio" class="likert-radio" name="PV3" value="3"></td><td><input type="radio" class="likert-radio" name="PV3" value="4"></td><td><input type="radio" class="likert-radio" name="PV3" value="5"></td></tr>
+          <tr><td><span class="qid">PV4.</span> I see real value in the performance management system at this hospital.</td>
+            <td><input type="radio" class="likert-radio" name="PV4" value="1"></td><td><input type="radio" class="likert-radio" name="PV4" value="2"></td><td><input type="radio" class="likert-radio" name="PV4" value="3"></td><td><input type="radio" class="likert-radio" name="PV4" value="4"></td><td><input type="radio" class="likert-radio" name="PV4" value="5"></td></tr>
+          <tr><td><span class="qid">PV5.</span> The PMS in this hospital is more than just a bureaucratic formality.</td>
+            <td><input type="radio" class="likert-radio" name="PV5" value="1"></td><td><input type="radio" class="likert-radio" name="PV5" value="2"></td><td><input type="radio" class="likert-radio" name="PV5" value="3"></td><td><input type="radio" class="likert-radio" name="PV5" value="4"></td><td><input type="radio" class="likert-radio" name="PV5" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevSection()">← Back</button>
+        <button class="btn btn-primary" onclick="nextSection()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Section 3: Staff Motivation -->
+    <div class="section" id="sec-3">
+      <div class="section-title">Section C: Staff Motivation</div>
+      <div class="section-desc">The following statements concern your motivation at work. Please indicate your level of agreement with each statement.</div>
+      <div class="scale-legend">
+        <span>1 = Strongly Disagree</span><span>2 = Disagree</span><span>3 = Neutral</span><span>4 = Agree</span><span>5 = Strongly Agree</span>
+      </div>
+
+      <div class="sub-title">C1. Intrinsic &amp; Public Service Motivation</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">SM1.</span> I find personal satisfaction in doing my job well.</td>
+            <td><input type="radio" class="likert-radio" name="SM1" value="1"></td><td><input type="radio" class="likert-radio" name="SM1" value="2"></td><td><input type="radio" class="likert-radio" name="SM1" value="3"></td><td><input type="radio" class="likert-radio" name="SM1" value="4"></td><td><input type="radio" class="likert-radio" name="SM1" value="5"></td></tr>
+          <tr><td><span class="qid">SM2.</span> My work gives me a strong sense of accomplishment.</td>
+            <td><input type="radio" class="likert-radio" name="SM2" value="1"></td><td><input type="radio" class="likert-radio" name="SM2" value="2"></td><td><input type="radio" class="likert-radio" name="SM2" value="3"></td><td><input type="radio" class="likert-radio" name="SM2" value="4"></td><td><input type="radio" class="likert-radio" name="SM2" value="5"></td></tr>
+          <tr><td><span class="qid">SM3.</span> I am motivated to provide high-quality care because serving patients matters to me.</td>
+            <td><input type="radio" class="likert-radio" name="SM3" value="1"></td><td><input type="radio" class="likert-radio" name="SM3" value="2"></td><td><input type="radio" class="likert-radio" name="SM3" value="3"></td><td><input type="radio" class="likert-radio" name="SM3" value="4"></td><td><input type="radio" class="likert-radio" name="SM3" value="5"></td></tr>
+          <tr><td><span class="qid">SM4.</span> Even without external rewards, I would still put effort into delivering quality services.</td>
+            <td><input type="radio" class="likert-radio" name="SM4" value="1"></td><td><input type="radio" class="likert-radio" name="SM4" value="2"></td><td><input type="radio" class="likert-radio" name="SM4" value="3"></td><td><input type="radio" class="likert-radio" name="SM4" value="4"></td><td><input type="radio" class="likert-radio" name="SM4" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">C2. Extrinsic Motivation</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">SM5.</span> Recognition from my supervisor motivates me to perform better.</td>
+            <td><input type="radio" class="likert-radio" name="SM5" value="1"></td><td><input type="radio" class="likert-radio" name="SM5" value="2"></td><td><input type="radio" class="likert-radio" name="SM5" value="3"></td><td><input type="radio" class="likert-radio" name="SM5" value="4"></td><td><input type="radio" class="likert-radio" name="SM5" value="5"></td></tr>
+          <tr><td><span class="qid">SM6.</span> Opportunities for promotion and rewards drive my effort at work.</td>
+            <td><input type="radio" class="likert-radio" name="SM6" value="1"></td><td><input type="radio" class="likert-radio" name="SM6" value="2"></td><td><input type="radio" class="likert-radio" name="SM6" value="3"></td><td><input type="radio" class="likert-radio" name="SM6" value="4"></td><td><input type="radio" class="likert-radio" name="SM6" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevSection()">← Back</button>
+        <button class="btn btn-primary" onclick="nextSection()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Section 4: Service Quality -->
+    <div class="section" id="sec-4">
+      <div class="section-title">Section D: Healthcare Service Quality</div>
+      <div class="section-desc">The following statements concern the quality of healthcare services in your hospital. Please indicate your level of agreement with each statement based on your experience.</div>
+      <div class="scale-legend">
+        <span>1 = Strongly Disagree</span><span>2 = Disagree</span><span>3 = Neutral</span><span>4 = Agree</span><span>5 = Strongly Agree</span>
+      </div>
+
+      <div class="sub-title">D1. Service Quality Dimensions (SERVQUAL)</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">SQ1.</span> This hospital has adequate physical facilities, equipment and resources to deliver quality care. <em>(Tangibility)</em></td>
+            <td><input type="radio" class="likert-radio" name="SQ1" value="1"></td><td><input type="radio" class="likert-radio" name="SQ1" value="2"></td><td><input type="radio" class="likert-radio" name="SQ1" value="3"></td><td><input type="radio" class="likert-radio" name="SQ1" value="4"></td><td><input type="radio" class="likert-radio" name="SQ1" value="5"></td></tr>
+          <tr><td><span class="qid">SQ2.</span> Healthcare services in my department are delivered reliably and consistently. <em>(Reliability)</em></td>
+            <td><input type="radio" class="likert-radio" name="SQ2" value="1"></td><td><input type="radio" class="likert-radio" name="SQ2" value="2"></td><td><input type="radio" class="likert-radio" name="SQ2" value="3"></td><td><input type="radio" class="likert-radio" name="SQ2" value="4"></td><td><input type="radio" class="likert-radio" name="SQ2" value="5"></td></tr>
+          <tr><td><span class="qid">SQ3.</span> Staff in this hospital respond promptly to patient needs and requests. <em>(Responsiveness)</em></td>
+            <td><input type="radio" class="likert-radio" name="SQ3" value="1"></td><td><input type="radio" class="likert-radio" name="SQ3" value="2"></td><td><input type="radio" class="likert-radio" name="SQ3" value="3"></td><td><input type="radio" class="likert-radio" name="SQ3" value="4"></td><td><input type="radio" class="likert-radio" name="SQ3" value="5"></td></tr>
+          <tr><td><span class="qid">SQ4.</span> Patients receive competent and professional care from staff in this hospital. <em>(Assurance)</em></td>
+            <td><input type="radio" class="likert-radio" name="SQ4" value="1"></td><td><input type="radio" class="likert-radio" name="SQ4" value="2"></td><td><input type="radio" class="likert-radio" name="SQ4" value="3"></td><td><input type="radio" class="likert-radio" name="SQ4" value="4"></td><td><input type="radio" class="likert-radio" name="SQ4" value="5"></td></tr>
+          <tr><td><span class="qid">SQ5.</span> Staff show empathy and individualized attention to patients. <em>(Empathy)</em></td>
+            <td><input type="radio" class="likert-radio" name="SQ5" value="1"></td><td><input type="radio" class="likert-radio" name="SQ5" value="2"></td><td><input type="radio" class="likert-radio" name="SQ5" value="3"></td><td><input type="radio" class="likert-radio" name="SQ5" value="4"></td><td><input type="radio" class="likert-radio" name="SQ5" value="5"></td></tr>
+          <tr><td><span class="qid">SQ6.</span> Overall, the quality of healthcare services in this hospital is high.</td>
+            <td><input type="radio" class="likert-radio" name="SQ6" value="1"></td><td><input type="radio" class="likert-radio" name="SQ6" value="2"></td><td><input type="radio" class="likert-radio" name="SQ6" value="3"></td><td><input type="radio" class="likert-radio" name="SQ6" value="4"></td><td><input type="radio" class="likert-radio" name="SQ6" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevSection()">← Back</button>
+        <button class="btn btn-primary" onclick="nextSection()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Section 5: Supervisory Quality -->
+    <div class="section" id="sec-5">
+      <div class="section-title">Section E: Supervisory Quality</div>
+      <div class="section-desc">The following statements concern your direct supervisor's quality in managing performance. Please indicate your level of agreement with each statement.</div>
+      <div class="scale-legend">
+        <span>1 = Strongly Disagree</span><span>2 = Disagree</span><span>3 = Neutral</span><span>4 = Agree</span><span>5 = Strongly Agree</span>
+      </div>
+
+      <div class="sub-title">E1. Supervisory Quality</div>
+      <table class="likert-table">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qid">SV1.</span> My supervisor has the skills to conduct fair and objective performance evaluations.</td>
+            <td><input type="radio" class="likert-radio" name="SV1" value="1"></td><td><input type="radio" class="likert-radio" name="SV1" value="2"></td><td><input type="radio" class="likert-radio" name="SV1" value="3"></td><td><input type="radio" class="likert-radio" name="SV1" value="4"></td><td><input type="radio" class="likert-radio" name="SV1" value="5"></td></tr>
+          <tr><td><span class="qid">SV2.</span> My supervisor provides effective one-on-one feedback on my performance.</td>
+            <td><input type="radio" class="likert-radio" name="SV2" value="1"></td><td><input type="radio" class="likert-radio" name="SV2" value="2"></td><td><input type="radio" class="likert-radio" name="SV2" value="3"></td><td><input type="radio" class="likert-radio" name="SV2" value="4"></td><td><input type="radio" class="likert-radio" name="SV2" value="5"></td></tr>
+          <tr><td><span class="qid">SV3.</span> My supervisor communicates performance goals and expectations clearly.</td>
+            <td><input type="radio" class="likert-radio" name="SV3" value="1"></td><td><input type="radio" class="likert-radio" name="SV3" value="2"></td><td><input type="radio" class="likert-radio" name="SV3" value="3"></td><td><input type="radio" class="likert-radio" name="SV3" value="4"></td><td><input type="radio" class="likert-radio" name="SV3" value="5"></td></tr>
+          <tr><td><span class="qid">SV4.</span> My supervisor actively supports my professional development.</td>
+            <td><input type="radio" class="likert-radio" name="SV4" value="1"></td><td><input type="radio" class="likert-radio" name="SV4" value="2"></td><td><input type="radio" class="likert-radio" name="SV4" value="3"></td><td><input type="radio" class="likert-radio" name="SV4" value="4"></td><td><input type="radio" class="likert-radio" name="SV4" value="5"></td></tr>
+          <tr><td><span class="qid">SV5.</span> My supervisor treats all staff fairly and consistently in performance management.</td>
+            <td><input type="radio" class="likert-radio" name="SV5" value="1"></td><td><input type="radio" class="likert-radio" name="SV5" value="2"></td><td><input type="radio" class="likert-radio" name="SV5" value="3"></td><td><input type="radio" class="likert-radio" name="SV5" value="4"></td><td><input type="radio" class="likert-radio" name="SV5" value="5"></td></tr>
+          <tr><td><span class="qid">SV6.</span> My supervisor is approachable and supportive when I face work difficulties.</td>
+            <td><input type="radio" class="likert-radio" name="SV6" value="1"></td><td><input type="radio" class="likert-radio" name="SV6" value="2"></td><td><input type="radio" class="likert-radio" name="SV6" value="3"></td><td><input type="radio" class="likert-radio" name="SV6" value="4"></td><td><input type="radio" class="likert-radio" name="SV6" value="5"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevSection()">← Back</button>
+        <button class="btn btn-success" onclick="submitSurvey()">✓ Submit Survey</button>
+      </div>
+    </div>
+
+    <!-- Section 6: Thank You -->
+    <div class="section" id="sec-6">
+      <div class="thank-you">
+        <div class="icon">✓</div>
+        <h2>Thank You for Your Participation!</h2>
+        <p>Your responses have been recorded. Your valuable contribution to this research study is greatly appreciated.</p>
+        <p style="font-size:0.85rem;color:var(--text-light);">If you have any questions about this study, please contact the researcher.</p>
+        <div style="background:#f0f4f8;padding:20px;border-radius:10px;margin-top:16px;text-align:left;">
+          <div style="font-weight:600;color:var(--primary);margin-bottom:8px;font-size:0.95rem;">Researcher Contact</div>
+          <div style="font-size:0.88rem;color:var(--text);margin-bottom:4px;">
+            <strong>Email:</strong> <a href="mailto:natashabontsi1@outlook.com" style="color:var(--primary-light);text-decoration:none;">natashabontsi1@outlook.com</a>
+          </div>
+          <div style="font-size:0.82rem;color:var(--text-light);margin-top:8px;">
+            Master's Thesis in Public Management<br>
+            University of Electronic Science and Technology of China (UESTC)
+          </div>
+        </div>
+        <div class="download-area" id="downloadArea" style="display:none;">
+          <p><strong>For the researcher:</strong> Download this response as a CSV file for your records.</p>
+          <button class="btn btn-primary" onclick="downloadCSV()">Download Response (CSV)</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===== Configuration =====
+// To connect to Google Sheets, set your Google Apps Script Web App URL below.
+// Leave empty to use local CSV download only.
+const GOOGLE_SCRIPT_URL = ''; // e.g., 'https://script.google.com/macros/s/XXXXX/exec'
+
+// ===== State =====
+let currentSection = 0;
+const totalSections = 7; // 0=consent, 1=demo, 2=PMS, 3=motivation, 4=SQ, 5=SV, 6=thanks
+
+// All question names that require answers
+const requiredBySection = {
+  0: ['consent'],
+  1: ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11'],
+  2: ['GS1','GS2','GS3','PF1','PF2','PF3','RM1','RM2','RM3','ED1','ED2','ED3','PV1','PV2','PV3','PV4','PV5'],
+  3: ['SM1','SM2','SM3','SM4','SM5','SM6'],
+  4: ['SQ1','SQ2','SQ3','SQ4','SQ5','SQ6'],
+  5: ['SV1','SV2','SV3','SV4','SV5','SV6']
+};
+
+// ===== Navigation =====
+function showSection(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + n).classList.add('active');
+  currentSection = n;
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const pct = Math.round((currentSection / (totalSections - 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = 'Step ' + (currentSection + 1) + ' of ' + totalSections;
+}
+
+function nextSection() {
+  if (!validateSection(currentSection)) return;
+  // Special: if consent is "No"
+  if (currentSection === 0) {
+    const consent = document.querySelector('input[name="consent"]:checked');
+    if (consent && consent.value === 'No') {
+      alert('Thank you for your interest. You may now close this page.');
+      return;
+    }
+  }
+  if (currentSection < totalSections - 2) {
+    showSection(currentSection + 1);
+  }
+}
+
+function prevSection() {
+  if (currentSection > 0) showSection(currentSection - 1);
+}
+
+// ===== Validation =====
+function validateSection(sec) {
+  const required = requiredBySection[sec] || [];
+  let firstError = null;
+  let allValid = true;
+
+  required.forEach(name => {
+    const checked = document.querySelector('input[name="' + name + '"]:checked');
+    const qEl = document.querySelector('input[name="' + name + '"]')?.closest('.question') ||
+                document.querySelector('input[name="' + name + '"]')?.closest('tr');
+    if (!checked) {
+      allValid = false;
+      if (qEl) qEl.classList.add('error');
+      if (!firstError) firstError = qEl;
+    } else {
+      if (qEl) qEl.classList.remove('error');
+    }
+  });
+
+  if (!allValid) {
+    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Show a general alert
+    const unanswered = required.filter(name => !document.querySelector('input[name="' + name + '"]:checked'));
+    alert('Please answer all questions before continuing. (' + unanswered.length + ' unanswered)');
+    return false;
+  }
+  return true;
+}
+
+// ===== "Other" text field toggle =====
+document.addEventListener('change', function(e) {
+  if (e.target.name === 'A1' && e.target.value === 'Other') {
+    document.getElementById('A1_other').style.display = 'block';
+  } else if (e.target.name === 'A1') {
+    document.getElementById('A1_other').style.display = 'none';
+  }
+});
+
+// ===== Submit =====
+function submitSurvey() {
+  if (!validateSection(5)) return;
+
+  const data = collectData();
+
+  // Save to localStorage as backup
+  saveToLocalStorage(data);
+
+  // Try Google Sheets if configured
+  if (GOOGLE_SCRIPT_URL) {
+    sendToGoogleSheets(data);
+  }
+
+  // Show thank you
+  showSection(6);
+
+  // Show download button for researcher
+  document.getElementById('downloadArea').style.display = 'block';
+}
+
+function collectData() {
+  const data = { timestamp: new Date().toISOString() };
+
+  // Demographics
+  ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11'].forEach(name => {
+    const el = document.querySelector('input[name="' + name + '"]:checked');
+    data[name] = el ? el.value : '';
+  });
+  // A1 other
+  const a1Other = document.getElementById('A1_other');
+  if (a1Other && a1Other.style.display !== 'none' && a1Other.value) {
+    data['A1'] = 'Other: ' + a1Other.value;
+  }
+
+  // Likert items
+  const likertNames = [
+    'GS1','GS2','GS3','PF1','PF2','PF3','RM1','RM2','RM3','ED1','ED2','ED3','PV1','PV2','PV3','PV4','PV5',
+    'SM1','SM2','SM3','SM4','SM5','SM6',
+    'SQ1','SQ2','SQ3','SQ4','SQ5','SQ6',
+    'SV1','SV2','SV3','SV4','SV5','SV6'
+  ];
+  likertNames.forEach(name => {
+    const el = document.querySelector('input[name="' + name + '"]:checked');
+    data[name] = el ? parseInt(el.value) : '';
+  });
+
+  return data;
+}
+
+function saveToLocalStorage(data) {
+  try {
+    let responses = JSON.parse(localStorage.getItem('survey_responses') || '[]');
+    responses.push(data);
+    localStorage.setItem('survey_responses', JSON.stringify(responses));
+  } catch(e) { console.warn('Could not save to localStorage:', e); }
+}
+
+function sendToGoogleSheets(data) {
+  try {
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).catch(e => console.warn('Google Sheets submission failed:', e));
+  } catch(e) { console.warn('Google Sheets error:', e); }
+}
+
+// ===== CSV Download =====
+function downloadCSV() {
+  const data = collectData();
+  const headers = Object.keys(data);
+  const values = headers.map(h => {
+    let v = data[h];
+    if (typeof v === 'string' && (v.includes(',') || v.includes('"'))) {
+      v = '"' + v.replace(/"/g, '""') + '"';
+    }
+    return v;
+  });
+  const csv = headers.join(',') + '\n' + values.join(',') + '\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'survey_response_' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ===== Init =====
+updateProgress();
+</script>
+</body>
+</html>
